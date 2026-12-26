@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Our year, month by month</title>
+<meta name="claude:search" content="A pink scrapbook style year recap. Pick a month, add up to four photos, write captions and comments, and play a song from your device.">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--a:#fdecef;--b:#e68ca0;--ink:#3b2430;--card:#fffaf5;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--a:#3d2330;--b:#1d1019;--ink:#ffe8ee;--card:#4a2d3b}}
+:root[data-theme=dark]{--a:#3d2330;--b:#1d1019;--ink:#ffe8ee;--card:#4a2d3b}
+*{box-sizing:border-box;margin:0}body{min-height:100vh;background:radial-gradient(circle at top,var(--a),var(--b)) fixed;color:var(--ink);font:600 1.3rem Caveat,cursive;text-align:center;padding:28px 16px}
+h1,h2{font-family:Pacifico,cursive;font-weight:400}h1{font-size:clamp(2.4rem,10vw,4.5rem)}h2{font-size:2rem;margin:20px}
+button,.btn{font:inherit;border:0;border-radius:30px;padding:6px 16px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:#a93f55;color:#fff}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:640px;margin:16px auto}
+#wall{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;margin-bottom:28px}
+figure{width:220px;background:var(--card);padding:10px;rotate:-3deg;box-shadow:0 14px 30px #0004}figure:nth-child(even){rotate:3deg}
+.pic{display:grid;place-items:center;height:220px;background:#8882;cursor:pointer;overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:3px solid #a93f55}
+input.cap,textarea{font:inherit;color:inherit;background:transparent;border:0;width:100%;text-align:center}
+textarea{display:block;max-width:600px;min-height:170px;margin:0 auto 20px;padding:20px;background:var(--card);border:3px dashed #e68ca0;border-radius:16px}
+#note{max-width:600px;margin:0 auto 20px;padding:24px;background:var(--card);border:3px dashed #e68ca0;border-radius:16px;white-space:pre-line}
+#bar{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:5px;width:0;background:#a93f55;transition:width .6s;z-index:5}
+#zoom{margin:auto;border:0;background:none;max-width:95vw}#zoom img{max-width:92vw;max-height:88vh;border:10px solid #fff}#zoom::backdrop{background:#000d}
+.pic img{cursor:zoom-in}
+@media(max-width:560px){body{padding:24px 8px}#wall{gap:14px}figure{width:44vw}.pic{height:150px}}
+/* cosy layer */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:8;background:radial-gradient(ellipse at 50% 35%,#ffb4541f 0,#ff8a3d14 45%,#3a14004d 100%);animation:lamp 7s ease-in-out infinite alternate}
+@keyframes lamp{to{opacity:.7}}
+#lights{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;border-top:2px solid #5a3a28;pointer-events:none}
+#lights i{width:10px;height:15px;margin-top:3px;border-radius:50%;background:#ffd27a;box-shadow:0 0 14px 6px #ffbf5c99;animation:glow 2.4s ease-in-out infinite alternate}
+#lights i:nth-child(3n){animation-delay:-1s;margin-top:11px}#lights i:nth-child(3n+1){animation-delay:-1.7s}
+@keyframes glow{to{opacity:.45}}
+figure{color:#3b2430;background:#fdf6e9;border-radius:3px;box-shadow:0 12px 26px #3a140055}
+figure::before{content:"";display:block;width:70px;height:20px;margin:-20px auto 4px;background:#d9b98acc;rotate:-4deg}
+.pic img{filter:sepia(.15) saturate(1.05)}
+#note,#wish>div{background-image:repeating-linear-gradient(transparent 0 31px,#b9855a33 31px 32px);line-height:32px}
+button{box-shadow:0 4px 14px #3a140033}
+@media(prefers-reduced-motion:reduce){body::after,#lights i{animation:none}}
+</style></head><body>
+<section id="home">
+<h1>Welcome home,<br>Meowriyeah 🤍</h1>
+<p>The lights are on. 2027 is almost here.</p>
+<div id="timer" style="font-size:clamp(2rem,9vw,3.5rem);margin:32px 0"></div>
+<button id="start">Start the journey ✨</button>
+</section>
+<section id="journey" hidden>
+<h1>Our year 🤍</h1>
+
+<nav id="months"></nav>
+<h2 id="title"></h2>
+<div id="wall"></div>
+<p id="note"></p>
+<p id="status" role="status"></p>
+<div style="display:flex;justify-content:center;gap:12px;margin:12px"><button id="back">← Back</button><button id="next">Next →</button></div>
+<button id="song">♫ Play or pause song</button>
+</section>
+<section id="wish" hidden>
+<h1 style="margin:40px 0 24px">Happy New Year,<br>Meowriyeah 🤍</h1>
+<div style="max-width:560px;margin:0 auto 28px;padding:28px;background:var(--card);border:3px dashed #e68ca0;border-radius:20px;font-size:1.6rem;line-height:1.5">
+<p>Five years of knowing you, and I’m still grateful for every one of them.</p>
+<p style="margin-top:16px">I hope we’re still together this year, the next one, the one after that, and all the years that follow.</p>
+<p style="margin-top:16px">Here’s to us, and to many more memories 🥂</p>
+</div>
+<button id="wback">← Back</button> <button id="again">Start again ↺</button>
+</section>
+<dialog id="lock" style="margin:auto;border:3px dashed #e68ca0;border-radius:20px;padding:28px;background:var(--card);color:var(--ink);text-align:center">
+<p>🔒 Locked until New Year</p>
+<input id="pw" type="password" aria-label="Password" placeholder="Password" style="font:inherit;padding:8px;margin:16px 0;border-radius:12px;border:1px solid #e68ca0;text-align:center"><br>
+<button id="unlock" style="background:#a93f55;color:#fff">Unlock</button> <button id="cancel">Cancel</button>
+<p id="wrong" role="status"></p></dialog>
+<audio id="player" loop></audio>
+<script>
+// Edit captions and messages here. Remove a caption to show 3 photos instead of 4.
+const CONTENT = [
+  {
+    "month": "January",
+    "captions": [
+      "Where it all began",
+      "A little winter warmth",
+      "One to keep",
+      "The first of many"
+    ],
+    "message": "Write your January message here."
+  },
+  {
+    "month": "February",
+    "captions": [
+      "Month of soft hearts",
+      "That smile",
+      "Just us being us",
+      "Worth remembering"
+    ],
+    "message": "Write your February message here."
+  },
+  {
+    "month": "March",
+    "captions": [
+      "Spring showed up",
+      "A bright little day",
+      "Caught in the moment",
+      "Fresh starts"
+    ],
+    "message": "Write your March message here."
+  },
+  {
+    "month": "April",
+    "captions": [
+      "Blossom days",
+      "Silly and happy",
+      "Fav frame of the year",
+      "Soo Proud of Ya!"
+    ],
+    "message": "Write your April message here."
+  },
+  {
+    "month": "May",
+    "captions": [
+      "Sunny side",
+      "Warm days, big laughs",
+      "Golden hour",
+      "Still smiling"
+    ],
+    "message": "Write your May message here."
+  },
+  {
+    "month": "June",
+    "captions": [
+      "Summer stories",
+      "Little adventures",
+      "A day well spent",
+      "Keep this one"
+    ],
+    "message": "Write your June message here."
+  },
+  {
+    "month": "July",
+    "captions": [
+      "Rainy day mood",
+      "Monsoon memories",
+      "Cosy moments",
+      "Between the showers"
+    ],
+    "message": "Write your July message here."
+  },
+  {
+    "month": "August",
+    "captions": [
+      "She needs help!",
+      "Ded ahh bich",
+      "Someone save her",
+      "She is healing !"
+    ],
+    "message": "Write your August message here."
+  },
+  {
+    "month": "September",
+    "captions": [
+      "Slowing down",
+      "Small joys",
+      "Look at us",
+      "A sweet pause"
+    ],
+    "message": "Write your September message here."
+  },
+  {
+    "month": "October",
+    "captions": [
+      "Festive glow",
+      "Lights everywhere",
+      "Dressed for the season",
+      "Pure magic"
+    ],
+    "message": "Write your October message here."
+  },
+  {
+    "month": "November",
+    "captions": [
+      "Cooler evenings",
+      "Grateful for this",
+      "Another favourite",
+      "Almost a year"
+    ],
+    "message": "Write your November message here."
+  },
+  {
+    "month": "December",
+    "captions": [
+      "The last chapter",
+      "Winter lights",
+      "One more memory",
+      "Until 2027"
+    ],
+    "message": "Write your December message here."
+  }
+];
+</script>
+<script>
+const M="January February March April May June July August September October November December".split(" ");
+const $=id=>document.getElementById(id);
+let cur=0,wants=false;
+function show(i){
+  cur=i;
+  const tune=$("player");
+  tune.src="music/"+M[i].slice(0,3).toLowerCase()+".mp3";
+  if(wants)tune.play().catch(()=>{});
+  [...$("months").children].forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+  $("title").textContent=M[i];mood(i);$("note").textContent=CONTENT[i].message;$("wall").textContent="";
+  CONTENT[i].captions.forEach((text,k)=>{
+    const f=document.createElement("figure"),box=document.createElement("div"),im=new Image(),c=document.createElement("p");
+    const file=M[i].slice(0,3).toLowerCase()+(k+1)+".jpg";
+    box.className="pic";im.alt=text;c.textContent=text;
+    im.onerror=()=>{box.textContent="📷 Add "+file};im.src="images/"+file;
+    box.append(im);f.append(box,c);$("wall").append(f);
+  });
+}
+M.forEach((name,i)=>{const b=document.createElement("button");b.textContent=name.slice(0,3);b.onclick=()=>{if(i!==cur)turn(()=>show(i),i>cur?1:-1)};$("months").append(b)});
+const song=$("player");
+const playNow=()=>song.play().catch(()=>{});
+$("song").onclick=()=>{
+  wants=song.paused;
+  if(wants)song.play().catch(()=>{$("status").textContent="Add this month’s song to the music folder"});
+  else song.pause();
+};
+// music starts on the first tap or key press
+const first=e=>{
+  removeEventListener("click",first,true);removeEventListener("keydown",first,true);
+  if(e.target.id!=="song"){wants=true;playNow()}
+};
+addEventListener("click",first,true);addEventListener("keydown",first,true);
+const cv=document.createElement("canvas");cv.style.cssText="position:fixed;inset:0;z-index:-1;pointer-events:none";cv.setAttribute("aria-hidden","true");document.body.append(cv);
+const g=cv.getContext("2d"),fit=()=>{cv.width=innerWidth;cv.height=innerHeight};fit();addEventListener("resize",fit);
+// top colour, bottom colour, particles, speed (negative rises), dark sky
+const S=[["#e8f2ff","#9db8e8","❄️",1],["#ffe3ee","#ee8fab","💗",-1],["#eefbe2","#9fce9a","🌼🦋",.6],["#fff0f5","#f2aecb","🌸",1],["#fff6c9","#f7b955","☀️🌻",-.5],["#dff7f8","#76bfd4","🫧🐚",-1],["#4b5a7a","#202a42","rain",11,1],["#566f78","#22363d","rain",9,1],["#fbeed8","#d5a66a","🍃",1.3],["#3a2350","#140c24","✨🏮",-.7,1],["#ffe0c2","#c9703e","🍂🍁",1.4],["#24405e","#0c1728","❄️✨🎄",1,1],["#fdecef","#e68ca0","🤍✨",-.6]];
+const dots=[...Array(36)].map(()=>({x:Math.random(),y:Math.random(),z:.5+Math.random(),p:Math.random()*7}));
+let now=S[12];
+function mood(i){now=S[i];const d=now[4],r=document.documentElement.style;
+r.setProperty("--a",now[0]);r.setProperty("--b",now[1]);r.setProperty("--ink",d?"#fff4f7":"#3b2430");r.setProperty("--card",d?"#3c3450":"#fffaf5")}
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function draw(){g.clearRect(0,0,cv.width,cv.height);const rain=now[2]==="rain",marks=[...new Intl.Segmenter().segment(now[2])].map(x=>x.segment);
+dots.forEach((d,k)=>{d.y=(d.y+now[3]*d.z/cv.height+1)%1;d.p+=.02;const x=d.x*cv.width+(rain?0:Math.sin(d.p)*25),y=d.y*cv.height;
+if(rain){g.fillStyle="#cfe4ffaa";g.fillRect(x,y,1.5,18*d.z)}else{g.font=`${14+d.z*12}px serif`;g.fillText(marks[k%marks.length],x,y)}});
+if(!still)requestAnimationFrame(draw)}
+mood(12);draw();
+show(0);mood(12);
+const page=on=>{$("home").hidden=on;$("journey").hidden=!on;if(!on)mood(12);scrollTo(0,0)};
+let busy=false;
+async function turn(change,dir){
+if(busy)return;
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){change();scrollTo(0,0);return}
+busy=true;
+const shown=()=>document.querySelector("section:not([hidden])");
+const out=shown().animate({opacity:[1,0],transform:["none",`translateX(${-60*dir}px) scale(.96)`]},{duration:280,easing:"ease-in",fill:"forwards"});
+await out.finished;change();scrollTo(0,0);out.cancel();
+const P="perspective(900px) ";
+// each entry: how a page arrives. d is 1 going forward, -1 going back
+const FX=[
+d=>({transform:[`translateX(${80*d}px)`,"none"],opacity:[0,1]}),
+d=>({transform:["scale(.4)","scale(1.04)","none"],opacity:[0,1,1]}),
+d=>({transform:[P+`rotateY(${90*d}deg)`,P+"rotateY(0deg)"],opacity:[0,1]}),
+d=>({transform:["translateY(-120px)","translateY(18px)","none"],opacity:[0,1,1]}),
+d=>({clipPath:["circle(0% at 50% 30%)","circle(150% at 50% 30%)"]}),
+d=>({transform:[`rotate(${12*d}deg) scale(.7)`,"none"],opacity:[0,1]}),
+d=>({filter:["blur(18px)","blur(0px)"],transform:["scale(1.15)","none"],opacity:[0,1]}),
+d=>({clipPath:d>0?["inset(0 0 100% 0)","inset(0 0 0% 0)"]:["inset(100% 0 0 0)","inset(0% 0 0 0)"]}),
+d=>({transform:[P+"rotateX(-80deg)",P+"rotateX(0deg)"],opacity:[0,1]}),
+d=>({transform:["translateY(140px)","none"],opacity:[0,1]}),
+d=>({transform:[`translateX(${60*d}%) skewX(${-18*d}deg)`,"none"],opacity:[0,1]}),
+d=>({clipPath:["inset(0 50% 0 50%)","inset(0 0% 0 0%)"]})];
+shown().animate(FX[$("home").hidden?cur:1](dir),{duration:700,easing:"cubic-bezier(.2,.8,.2,1)"});
+[...$("wall").children].forEach((f,k)=>f.animate({opacity:[0,1],translate:["0 40px","0 0"]},{duration:500,delay:150+k*110,easing:"ease-out",fill:"backwards"}));
+busy=false;
+}
+const PASSWORD="0922";
+const wish=on=>{$("wish").hidden=!on;$("journey").hidden=on;mood(on?1:11);scrollTo(0,0)};
+$("wback").onclick=()=>turn(()=>wish(false),-1);
+$("again").onclick=()=>turn(()=>{wish(false);page(false)},-1);
+const enter=()=>turn(()=>{show(0);page(true)},1);
+$("start").onclick=()=>{
+  if(Date.now()>=end)return enter();   // New Year: no password needed
+  $("pw").value="";$("wrong").textContent="";$("lock").showModal();
+};
+$("cancel").onclick=()=>$("lock").close();
+const check=()=>{
+  if($("pw").value===PASSWORD){$("lock").close();enter()}
+  else $("wrong").textContent="Be patient, darling 🤍";
+};
+$("unlock").onclick=check;
+$("pw").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();check()}};
+$("back").onclick=()=>turn(()=>cur?show(cur-1):page(false),-1);
+$("next").onclick=()=>turn(()=>cur<11?show(cur+1):wish(true),1);
+const end=new Date(2027,0,1).getTime();
+const tick=()=>{const t=Math.max(0,Math.ceil((end-Date.now())/1000)),p=v=>String(Math.floor(v)).padStart(2,"0");
+$("timer").textContent=t?`${p(t/86400)}d ${p(t/3600%24)}h ${p(t/60%60)}m ${p(t%60)}s`:"Happy New Year 🎆"};
+tick();setInterval(tick,1000);
+</script><div id="bar"></div><div id="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><dialog id="zoom"><img alt=""></dialog>
+<script>
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// little symbols that fly out from a point
+function burst(x,y,n,far){
+  if(calm)return;
+  for(let i=0;i<n;i++){
+    const s=document.createElement("span"),a=Math.random()*7,d=far*(.3+Math.random());
+    s.textContent=["💗","✨","🤍","🌸"][i%4];
+    s.style.cssText=`position:fixed;left:${x}px;top:${y}px;pointer-events:none;z-index:9;font-size:${14+Math.random()*14}px`;
+    document.body.append(s);
+    s.animate({transform:["none",`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+40}px) rotate(${a}rad)`],opacity:[1,0]},{duration:900+Math.random()*700,easing:"ease-out"}).onfinish=()=>s.remove();
+  }
+}
+addEventListener("click",e=>{if(e.clientX)burst(e.clientX,e.clientY,5,60)});
+// tap a photo to see it big
+$("wall").addEventListener("click",e=>{if(e.target.tagName==="IMG"){$("zoom").firstChild.src=e.target.src;$("zoom").showModal()}});
+$("zoom").onclick=()=>$("zoom").close();
+// swipe and arrow keys
+function step(d){
+  if(document.querySelector("dialog[open]")||!$("home").hidden)return;
+  if(!$("wish").hidden){if(d<0)$("wback").click();return}
+  $(d>0?"next":"back").click();
+}
+addEventListener("keydown",e=>{if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+let sx,sy;
+addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+addEventListener("touchend",e=>{const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(Math.abs(x)>70&&Math.abs(x)>2*Math.abs(y))step(x<0?1:-1)});
+// progress bar
+const progress=()=>$("bar").style.width=!$("home").hidden?"0":!$("wish").hidden?"100%":(cur+1)/13*100+"%";
+new MutationObserver(progress).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden"]});
+// the last page: a sealed letter, then fireworks
+const card=$("wish").querySelector("div"),lines=[...card.children];
+const seal=document.createElement("button");seal.id="seal";seal.textContent="💌 Open your letter";
+card.before(seal);card.hidden=true;
+let show2;
+seal.onclick=()=>{
+  seal.hidden=true;card.hidden=false;
+  lines.forEach((p,i)=>p.animate({opacity:[0,1],translate:["0 24px","0 0"]},{duration:900,delay:i*1400,fill:"backwards"}));
+  const boom=()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.1+Math.random()*.4),28,160);
+  boom();clearInterval(show2);let n=0;show2=setInterval(()=>{boom();if(++n>8)clearInterval(show2)},600);
+};
+new MutationObserver(()=>{if($("wish").hidden){clearInterval(show2);seal.hidden=false;card.hidden=true}}).observe($("wish"),{attributes:true,attributeFilter:["hidden"]});
+</script>
+<script>
+// soft volume, and each song begins at a random point in its first 70%
+const tune=$("player");
+tune.volume=.25;
+const jump=()=>{if(isFinite(tune.duration))tune.currentTime=Math.random()*tune.duration*.7};
+tune.addEventListener("loadedmetadata",jump);
+if(tune.readyState)jump();
+</script>
+</body></html>
